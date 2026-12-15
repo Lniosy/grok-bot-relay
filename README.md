@@ -17,7 +17,7 @@
   ·
   <a href="docs/model-selection.md">模型选择记录</a>
   ·
-  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1</a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1+ / 0.3</a>
   ·
   <a href="https://x.com/Lniosytest">作者 X</a>
 </p>
