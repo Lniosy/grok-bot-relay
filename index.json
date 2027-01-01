@@ -12,13 +12,25 @@
         "en": "Grok Bot Relay — Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor and any MCP/CLI agent, with interactive session UI and agent manager.",
         "zh": "在 DeepSeek Harness 里使用云端 Grok Bot：会话工作台、记忆管理和 Agent 接入。"
       },
-      "icon": "https://raw.githubusercontent.com/Lniosy/grok-bot-relay/670f806de11be07d2a5a418c4f9bebed4f094113/icon.png",
+      "icon": "https://raw.githubusercontent.com/Lniosy/grok-bot-relay/bf1fc8a8287adaf6090eab9bab931b2d2024f7be/icon.png",
       "author": "Lniosy",
       "homepage": "https://github.com/Lniosy/grok-bot-relay",
       "repository": {
         "url": "https://github.com/Lniosy/grok-bot-relay"
       },
       "versions": [
+        {
+          "version": "0.5.5",
+          "publishTimestamp": 1798801357,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Lniosy/grok-bot-relay",
+            "commit": "bf1fc8a8287adaf6090eab9bab931b2d2024f7be"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-0 <0.5.0-0"
+          }
+        },
         {
           "version": "0.5.4",
           "publishTimestamp": 1798799342,
