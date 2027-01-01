@@ -6,7 +6,7 @@
 
 <p align="center">
   <sub>原名：接通 Grok Bot / <code>dsh-tool-grok-bot</code></sub><br>
-  让 <strong>DeepSeek Harness、Claude Code、Codex、ZCode、T3 Code、Cursor、OpenCode、Antigravity、Gemini CLI、Windsurf、Kiro、Claude Desktop</strong> 等所有 Agent 工具直接接入 Grok Bot。<br>
+  让 <strong>DeepSeek Harness、Claude Code、Codex、ZCode、T3 Code、Orca、Cursor、OpenCode、Antigravity、Gemini CLI、Windsurf、Kiro、Claude Desktop</strong> 等所有 Agent 工具直接接入 Grok Bot。<br>
   内置单色极简工作台（浅色/深色自适应、Bot 列表与会话、云端记忆管理）与<strong>本机 Agent 接入管理面板</strong>（自动探测工具、分组管理、一键开关并自动备份原配置）。
 </p>
 
@@ -39,7 +39,7 @@
   </tr>
 </table>
 
-## 支持矩阵（14 类 Agent 工具）
+## 支持矩阵（15 类 Agent 工具）
 
 | 宿主 / Agent | 接入方式 | 前端 Bot 列表与会话 | 支持开关 |
 |---|---|---|---|
@@ -48,6 +48,7 @@
 | **Codex** | 原生插件（`.codex-plugin/`）或 `grok-bot enable codex` | MCP Apps / Web UI / TUI | 一键开关 |
 | **ZCode** | 原生插件市场（`.zcode-plugin/plugin.json`）+ `grok-bot enable zcode` | 右侧栏原生「Grok Bot 中继」面板（`ui://grok-bot/panel.html`，含接入管理） | 一键开关 |
 | **T3 Code** | 自动联动已安装的 Claude / Codex / Cursor / OpenCode / Antigravity | 内置 MCP Apps 渲染 + 右侧 Preview 面板 | 一键联动开关 |
+| **Orca** | 原生插件（`orca plugin install Lniosy/grok-bot-relay`） | 右侧栏「Grok Bot」面板；Orca 启动的 Agent 和 Bot 自动获得工具与技能 | 在 Orca 里确认安装 |
 | **Cursor** | 原生插件（`.cursor-plugin/plugin.json`）或 `grok-bot enable cursor` | MCP 工具 + Web UI / TUI | 一键开关 |
 | **OpenCode** | `~/.config/opencode/opencode.json`（`grok-bot enable opencode`） | MCP 工具 + Web UI / TUI | 一键开关 |
 | **Antigravity** | `~/.gemini/antigravity` 与 `~/.t3/userdata/providers/antigravity` | MCP 工具 + T3 Code 内置调用 / Web UI | 一键开关 |
@@ -72,6 +73,23 @@
 3. 在列表里安装「Grok Bot 中继」。以后有新版本时，同一处会出现「更新」按钮。
 
 索引由发布流程自动维护。只有固定到完整提交号的 Git 安装才能点击升级，从「发现」安装会自动固定；用 `./install.sh`、本地目录或不带提交号的 `github:Lniosy/grok-bot-relay` 安装的，需要先卸载，再从「发现」安装一次。
+
+## 在 Orca 里安装与升级
+
+需要 Orca 1.4.291 或更高版本：
+
+```bash
+orca plugin install Lniosy/grok-bot-relay
+```
+
+首次安装会列出插件要求的权限和带 `--approve` 的确认命令，核对后执行即可；也可以在 Orca 的 Settings → Plugins 里安装。安装后右侧栏会出现「Grok Bot」面板。升级用 `orca plugin update Lniosy.grok-bot-relay`，会更新到最新的版本 tag。
+
+插件启用后，Orca 启动的 Agent 会得到：
+
+- **工具**：插件自带 `grok-bot` MCP 服务，可在 Settings → MCP servers 的 From plugins 里查看和关闭，不需要改各 Agent 的配置。在 Orca 的 Bot 区域创建的 Bot 也使用本机的 MCP 服务。需要本机有 `node` 命令。
+- **技能**：`grok-bot` 技能会写入 `~/.agents/skills`，以及已安装的 Claude Code、ZCode、Kiro 的技能目录。
+
+MCP 服务从固定的 `~/.grok-bot/relay` 运行，插件升级后自动同步。卸载插件不会删除这个目录和各处的 `skills/grok-bot`，需要手动删除。
 
 ## 本机 Agent 接入管理面板
 

@@ -65,7 +65,7 @@ function printHelp() {
   grok-bot history <bot> [--limit N] [--full] [--json]   查看指定 Bot 的最近对话
   grok-bot ask <bot> <text> [--wait] [--mode computer] [--timeout N] [--json]   向 Bot 发消息
   grok-bot wait [waitId] [--json]             查看或列出后台回复等待
-  grok-bot install [target] [--dry-run] [--profile P]    一键安装或输出指引（all|dsh|claude|codex|zcode|t3code|cursor|opencode|antigravity|gemini|windsurf|kiro|claude-desktop|print）
+  grok-bot install [target] [--dry-run] [--profile P]    一键安装或输出指引（all|dsh|claude|codex|zcode|t3code|orca|cursor|opencode|antigravity|gemini|windsurf|kiro|claude-desktop|print）
   grok-bot uninstall [target] [--dry-run] [--profile P]  卸载已安装的接入配置
 `)
 }

@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-grok-bot",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Grok Bot Relay — Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor and any MCP/CLI agent, with interactive session UI and agent manager.",
   "type": "module",
   "main": "lib/index.js",
@@ -38,7 +38,8 @@
     ".zcode-plugin/",
     ".agents/plugins/marketplace.json",
     "marketplace.json",
-    ".mcp.json",
+    "orca-plugin.json",
+    "orca/",
     "cordis.patch.yml",
     "examples/grok-bot.json.example",
     "icon.png",

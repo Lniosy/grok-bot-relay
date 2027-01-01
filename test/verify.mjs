@@ -13,6 +13,7 @@ import { listJobsForBot, openJob, showJob } from '../lib/inbox.js'
 import { memoryExportReady, parseMemories } from '../lib/memory.js'
 import { createToolRegistry, UI_PANEL_MIME, UI_PANEL_URI } from '../lib/tools.js'
 import { startWebServer } from '../lib/web-server.js'
+import { createBridge, syncSkills, syncStableRuntime } from '../orca/worker.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
@@ -24,7 +25,7 @@ function encodeEntry(obj) {
 test('manifest JSON files are valid', () => {
   const files = [
     'package.json',
-    '.mcp.json',
+    '.claude-plugin/mcp.json',
     '.claude-plugin/plugin.json',
     '.claude-plugin/marketplace.json',
     '.zcode-plugin/plugin.json',
@@ -45,6 +46,7 @@ test('manifest JSON files are valid', () => {
 
 test('plugin manifests share the package.json version', () => {
   const read = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'))
+  assert.equal(read('orca-plugin.json').version, PKG.version, 'orca-plugin.json')
   for (const dir of ['.claude-plugin', '.codex-plugin', '.cursor-plugin', '.zcode-plugin']) {
     assert.equal(read(`${dir}/plugin.json`).version, PKG.version, `${dir}/plugin.json`)
   }
@@ -201,6 +203,7 @@ test('agent scanner and toggle engine work safely in isolated temp sandbox', () 
       JSON.stringify({ mcpServers: {} }, null, 2),
     )
 
+    mkdirSync(join(sandboxHome, '.orca'), { recursive: true })
     mkdirSync(join(sandboxHome, '.config', 'zed'), { recursive: true })
     const zedOriginal = '// Zed settings comment\n{\n  "theme": "One Dark"\n}\n'
     writeFileSync(join(sandboxHome, '.config', 'zed', 'settings.json'), zedOriginal)
@@ -224,11 +227,13 @@ test('agent scanner and toggle engine work safely in isolated temp sandbox', () 
     }
 
     const initial = publicScanLocalAgents(opts)
-    assert.equal(initial.summary.total, 14)
-    assert.equal(initial.summary.installed, 14)
+    assert.equal(initial.summary.total, 15)
+    assert.equal(initial.summary.installed, 15)
     const byId = new Map(initial.agents.map((a) => [a.id, a]))
     assert.equal(byId.get('codex').connected, true)
     assert.equal(byId.get('t3code').connectionState, 'partial')
+    assert.equal(byId.get('orca').connectionState, 'disconnected')
+    assert.throws(() => toggleAgentIntegration('orca', true, opts), /orca plugin install/)
     assert.equal(byId.get('zed').supportStatus, 'manual')
     assert.equal(byId.get('zed').canToggle, false)
     assert.equal(byId.get('aider').supportStatus, 'unsupported')
@@ -772,6 +777,58 @@ test('memory list falls back to Bot export when the server returns nothing (#2)'
   assert.deepEqual(parseMemories('1、喜欢茶\n2) [2026-12-01] - 住南京\n3.14 is pi\n4. cfg {"a":1}').memories.map((m) => [m.text, m.learnedAt]),
     [['喜欢茶', ''], ['住南京', '2026-12-01'], ['cfg {"a":1}', '']])
   assert.equal(memoryExportReady('abc', '{"id":"other","memories":[]}'), false)
+})
+
+test('orca worker bridge splits large payloads and reports tool errors', async () => {
+  const bridge = createBridge({
+    callTool: async (tool, args) => {
+      if (tool === 'fail') throw new Error('坏了')
+      return args
+    },
+  })
+  assert.deepEqual(JSON.parse((await bridge['tool.call']({ tool: 'echo', args: { a: 1 } })).text), { a: 1 })
+  assert.deepEqual(await bridge['tool.call']({ tool: 'fail' }), { error: '坏了' })
+
+  const big = JSON.stringify({ data: '中"'.repeat(200_000) })
+  for (let i = 0; i < big.length; i += 160_000) bridge['args.put']({ transferId: 't', part: big.slice(i, i + 160_000) })
+  const res = await bridge['tool.call']({ tool: 'echo', transferId: 't' })
+  let out = ''
+  for (let index = 0; index < res.parts; index++) {
+    const part = bridge['result.get']({ resultId: res.resultId, index, last: index === res.parts - 1 })
+    assert.ok(Buffer.byteLength(JSON.stringify(part)) < 1024 * 1024)
+    out += part.text
+  }
+  assert.equal(out, big)
+  assert.ok(bridge['result.get']({ resultId: res.resultId, index: 0 }).error)
+  assert.match((await bridge['tool.call']({ tool: 'echo', transferId: 't' })).error, /过期/)
+})
+
+test('orca plugin provides a working MCP server and skills from fixed paths', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'grok-bot-orca-'))
+  try {
+    const target = join(dir, '.grok-bot', 'relay')
+    syncStableRuntime({ target })
+    writeFileSync(join(target, 'package.json'), '{"version":"0.0.1"}')
+    syncStableRuntime({ target })
+    assert.equal(JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')).version, PKG.version)
+
+    mkdirSync(join(dir, '.claude'))
+    syncSkills({ home: dir })
+    assert.equal(existsSync(join(dir, '.agents', 'skills', 'grok-bot', 'SKILL.md')), true)
+    assert.equal(existsSync(join(dir, '.claude', 'skills', 'grok-bot', 'SKILL.md')), true)
+    assert.equal(existsSync(join(dir, '.kiro')), false)
+
+    // 用清单里的原样命令启动，确认 Agent 能列出工具
+    const [server] = JSON.parse(readFileSync(join(ROOT, 'orca-plugin.json'), 'utf8')).contributes.mcpServers
+    const child = spawn(process.execPath, server.args, { env: { ...process.env, HOME: dir, USERPROFILE: dir } })
+    let out = ''
+    child.stdout.on('data', (chunk) => { out += chunk })
+    child.stdin.end(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })}\n`)
+    await new Promise((done) => child.once('close', done))
+    assert.ok(JSON.parse(out.trim()).result.tools.some((tool) => tool.name === 'grok_bot_list'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('all registered tool schemas satisfy DSH strict ParameterSchemaSpec rules', () => {

@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 2,
+  "id": "grok-bot-relay",
+  "name": "Grok Bot Relay",
+  "version": "0.5.5",
+  "description": "在 Orca 侧栏使用云端 Grok Bot，并为 Orca 启动的 Agent 和 Bot 提供 Grok Bot 工具与技能。启用后会在用户目录写入 ~/.grok-bot/relay 和 grok-bot 技能。",
+  "author": {
+    "name": "Lniosy",
+    "url": "https://github.com/Lniosy"
+  },
+  "repository": "https://github.com/Lniosy/grok-bot-relay",
+  "homepage": "https://github.com/Lniosy/grok-bot-relay",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "orca/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "grok-bot",
+        "title": "Grok Bot",
+        "icon": "bot",
+        "entry": "ui/panel.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "grok-bot",
+        "command": "node",
+        "args": [
+          "-e",
+          "import(require('url').pathToFileURL(require('path').join(require('os').homedir(),'.grok-bot','relay','lib','mcp-server.js')).href).then(m=>m.startStdioServer())"
+        ]
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "relay",
+        "text": "Grok Bot",
+        "icon": "bot",
+        "tooltip": "Grok Bot 中继已启用"
+      }
+    ]
+  }
+}

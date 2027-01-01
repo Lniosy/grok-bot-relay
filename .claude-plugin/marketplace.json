@@ -9,7 +9,7 @@
     {
       "name": "grok-bot",
       "source": "./",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "description": "Grok Bot Relay — Connect Grok Bot across Claude Code, DeepSeek Harness, Codex, ZCode, and Cursor with interactive bot list and session UI.",
       "category": "productivity"
     }

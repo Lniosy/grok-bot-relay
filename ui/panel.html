@@ -153,8 +153,8 @@
       white-space: nowrap;
     }
 
-    .shell[data-embed="dsh"] .brand { display: none; }
-    .shell[data-embed="dsh"] .theme-btn { display: none; }
+    .shell:is([data-embed="dsh"], [data-embed="orca"]) .brand { display: none; }
+    .shell:is([data-embed="dsh"], [data-embed="orca"]) .theme-btn { display: none; }
 
     .status-pill {
       display: inline-flex;
@@ -2612,7 +2612,57 @@
         postToHost({ jsonrpc: "2.0", method, params: params || {} });
       }
 
+      // ---- Orca 插件通道：面板不能联网，经 orca/worker.mjs 转发，大数据分片 ----
+      const ORCA_PART_CHARS = 160000;
+
+      async function orcaCallTool(tool, args) {
+        const request = (name, input) => window.orca.plugin.request(name, input, { timeoutMs: 120000 });
+        const text = JSON.stringify(args || {});
+        let call = { tool, args: args || {} };
+        if (text.length > ORCA_PART_CHARS) {
+          const transferId = crypto.randomUUID();
+          for (let i = 0; i < text.length; i += ORCA_PART_CHARS) {
+            await request("args.put", { transferId, part: text.slice(i, i + ORCA_PART_CHARS) });
+          }
+          call = { tool, transferId };
+        }
+        const res = await request("tool.call", call);
+        if (res.error) throw new Error(res.error);
+        if (!res.resultId) return JSON.parse(res.text);
+        let out = "";
+        for (let index = 0; index < res.parts; index++) {
+          const part = await request("result.get", { resultId: res.resultId, index, last: index === res.parts - 1 });
+          if (part.error) throw new Error(part.error);
+          out += part.text;
+        }
+        return JSON.parse(out);
+      }
+
+      function setupOrcaHost() {
+        state.mode = "orca";
+        state.embed = "orca";
+        el.shell.dataset.embed = "orca";
+        const root = document.documentElement;
+        const vars = {
+          "--color-background-primary": "--orca-background",
+          "--color-background-secondary": "--orca-card",
+          "--color-background-tertiary": "--orca-muted",
+          "--color-background-ghost": "--orca-accent",
+          "--color-text-primary": "--orca-foreground",
+          "--color-text-secondary": "--orca-muted-foreground",
+          "--color-border-primary": "--orca-border",
+        };
+        for (const [name, source] of Object.entries(vars)) root.style.setProperty(name, `var(${source})`);
+        // Orca 在 <html> 上维护 light / dark 类，这里只跟随，不改它。
+        const follow = () => {
+          root.style.colorScheme = root.classList.contains("dark") ? "dark" : "light";
+        };
+        follow();
+        new MutationObserver(follow).observe(root, { attributes: true, attributeFilter: ["class"] });
+      }
+
       async function callTool(tool, args) {
+        if (state.mode === "orca") return orcaCallTool(tool, args);
         if (state.mode === "http") {
           const res = await fetch(`${state.httpBase}/rpc`, {
             method: "POST",
@@ -2641,6 +2691,10 @@
       async function openExternal(url) {
         const safe = safeUrl(url);
         if (!safe) return;
+        if (state.mode === "orca") {
+          await window.orca.shell.openExternal(safe);
+          return;
+        }
         if (state.mode === "mcp" && mcpInitialized) {
           try {
             await mcpRequest("ui/open-link", { url: safe });
@@ -3057,7 +3111,7 @@
             img.alt = imgItem.alt || imgItem.fileName || "图片";
             const url = buildAttachmentUrl(bot.id, imgItem, false);
             if (url) img.src = url;
-            else if (state.mode === "mcp") void resolveMcpPreview(bot.id, imgItem, img);
+            else if (state.mode !== "http") void resolveMcpPreview(bot.id, imgItem, img);
             btn.appendChild(img);
             if (imgItem.alt && images.length === 1) {
               const cap = document.createElement("div");
@@ -3940,7 +3994,7 @@
           return data.attachment;
         }
         if (item.size > 10 * 1024 * 1024) {
-          throw new Error(`「${item.name}」超过 MCP 面板 10 MiB 上限，请通过 Web UI 发送`);
+          throw new Error(`「${item.name}」超过面板 10 MiB 上限，请通过 Web UI 发送`);
         }
         const dataBase64 = await fileToBase64(item.file);
         return await callTool("grok_bot_attachment_upload", {
@@ -4479,11 +4533,18 @@
         state.embed = params.get("embed") || "";
         if (state.embed) el.shell.dataset.embed = state.embed;
 
-        initTheme();
-        setupEmbedWatcher();
+        const inOrca = Boolean(window.orca?.plugin?.request);
+        if (inOrca) {
+          setupOrcaHost();
+        } else {
+          initTheme();
+          setupEmbedWatcher();
+        }
 
         const injectedBase = typeof window.__GROK_BOT_HTTP_BASE__ === "string" ? window.__GROK_BOT_HTTP_BASE__ : "";
-        if (injectedBase || window.parent === window) {
+        if (inOrca) {
+          // 通道已在 setupOrcaHost 里设好
+        } else if (injectedBase || window.parent === window) {
           state.mode = "http";
           state.httpBase = injectedBase || "/api";
         } else {

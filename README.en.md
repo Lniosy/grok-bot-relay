@@ -6,7 +6,7 @@
 
 <p align="center">
   <sub>Formerly <code>dsh-tool-grok-bot</code> / Connect Grok Bot</sub><br>
-  Connect <strong>DeepSeek Harness, Claude Code, Codex, ZCode, T3 Code, Cursor, OpenCode, Antigravity, Gemini CLI, Windsurf, Kiro, Claude Desktop</strong>, and any MCP or CLI agent directly to your Grok Bots.<br>
+  Connect <strong>DeepSeek Harness, Claude Code, Codex, ZCode, T3 Code, Orca, Cursor, OpenCode, Antigravity, Gemini CLI, Windsurf, Kiro, Claude Desktop</strong>, and any MCP or CLI agent directly to your Grok Bots.<br>
   Features a refined monochrome workbench (light/dark themes, Bot list & sessions, cloud memory) and a built-in <strong>Local Agent Integration Manager</strong> (auto-detect installed agents, grouped status view, one-click toggle with automatic backups).
 </p>
 
@@ -39,7 +39,7 @@
   </tr>
 </table>
 
-## Supported Agents (14)
+## Supported Agents (15)
 
 | Host / Agent | Integration | Frontend Bot List & Session UI | Toggle Mode |
 |---|---|---|---|
@@ -48,6 +48,7 @@
 | **Codex** | Native plugin (`.codex-plugin/`) or `grok-bot enable codex` | MCP Apps / Web UI / TUI | Auto toggle |
 | **ZCode** | Native marketplace (`.zcode-plugin/plugin.json`) + `grok-bot enable zcode` | Native "Grok Bot Relay" side panel (`ui://grok-bot/panel.html`, with Agent Manager) | Auto toggle |
 | **T3 Code** | Aggregates installed providers (Claude / Codex / Cursor / OpenCode / Antigravity) | Native MCP Apps + right-pane Preview workbench | Auto toggle |
+| **Orca** | Native plugin (`orca plugin install Lniosy/grok-bot-relay`) | Right-sidebar "Grok Bot" panel; agents and bots Orca launches get the tools and skill | Approve in Orca |
 | **Cursor** | Native plugin (`.cursor-plugin/plugin.json`) or `grok-bot enable cursor` | MCP tools + Web UI / TUI | Auto toggle |
 | **OpenCode** | `~/.config/opencode/opencode.json` (`grok-bot enable opencode`) | MCP tools + Web UI / TUI | Auto toggle |
 | **Antigravity** | `~/.gemini/antigravity` & `~/.t3/userdata/providers/antigravity` | MCP tools + T3 Code / Web UI | Auto toggle |
@@ -72,6 +73,23 @@ Requires DSH 0.4 or later:
 3. Install **Grok Bot Relay** from the list. New versions show an **Update** button in the same place.
 
 The release workflow maintains the index. Only Git installs pinned to a full commit can be updated in place, which Discover does for you. If you installed with `./install.sh`, a local directory, or `github:Lniosy/grok-bot-relay` without a commit, uninstall it once and reinstall from Discover.
+
+## Install and Update inside Orca
+
+Requires Orca 1.4.291 or later:
+
+```bash
+orca plugin install Lniosy/grok-bot-relay
+```
+
+The first install lists the access the plugin asks for and prints the command with `--approve`; review it, then run it. You can also install from Settings → Plugins. A **Grok Bot** panel then appears in the right sidebar. `orca plugin update Lniosy.grok-bot-relay` moves to the newest version tag.
+
+Once enabled, agents launched by Orca get:
+
+- **Tools**: the plugin ships a `grok-bot` MCP server, listed under From plugins in Settings → MCP servers, with no per-agent configuration. Bots you create in Orca's Bots area use this computer's MCP servers too. A `node` command is required.
+- **Skill**: `grok-bot` is written to `~/.agents/skills` and to the skill folders of Claude Code, ZCode and Kiro when they are installed.
+
+The MCP server runs from a fixed copy in `~/.grok-bot/relay`, refreshed when the plugin updates. Uninstalling the plugin leaves that folder and each `skills/grok-bot` folder in place; delete them by hand.
 
 ## Local Agent Integration Manager
 
