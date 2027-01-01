@@ -47,7 +47,7 @@ Bot 回复里的路径，指的是 Bot 自己电脑上的路径。不要在本�
 | 工具 | 作用 |
 |---|---|
 | `grok_bot_memory_recall` | 按一句话回忆相关事实。先用这个，不要一上来导出全部。马上得到 `waitId` |
-| `grok_bot_memory_list` | 导出已保存的事实。直接查到就当场返回。要 Bot 导出时得到 `waitId`，`done` 后看 `memories`。一次可能只回一批，`truncated` 为真就再拉一次 |
+| `grok_bot_memory_list` | 导出已保存的事实。直接查到就当场返回。服务端没有条目或查不了时改由 Bot 导出（会在它的官方对话里留一条请求），得到 `waitId`，`done` 后看 `memories`。一次可能只回一批，`truncated` 为真就再拉一次 |
 | `grok_bot_memory_write` | 写入一条，马上得到 `waitId`。`scope`：`user` 账号共用，`agent` 仅此 Bot。`tier`：`profile` 指令，`log` 普通事实 |
 | `grok_bot_memory_forget` | 按原文忘掉一条，马上得到 `waitId` |
 

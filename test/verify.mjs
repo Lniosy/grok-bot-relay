@@ -8,8 +8,9 @@ import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { publicScanLocalAgents, toggleAgentIntegration, toggleAllDetectedAgents } from '../lib/agents.js'
 import { registerDshWebRoutes } from '../lib/dsh-web.js'
-import { listBots, listSessionMessages, normalizeAttachmentPath, resolveBot } from '../lib/host.js'
+import { collectReplies, listBots, listSessionMessages, normalizeAttachmentPath, resolveBot } from '../lib/host.js'
 import { listJobsForBot, openJob, showJob } from '../lib/inbox.js'
+import { memoryExportReady, parseMemories } from '../lib/memory.js'
 import { createToolRegistry, UI_PANEL_MIME, UI_PANEL_URI } from '../lib/tools.js'
 import { startWebServer } from '../lib/web-server.js'
 
@@ -704,6 +705,63 @@ test('attachment tools (download, upload, ask with files) work cleanly with mock
   } finally {
     rmSync(tempFile, { force: true })
   }
+})
+
+test('memory list falls back to Bot export when the server returns nothing (#2)', async () => {
+  const bot = { id: 'bot-1', name: 'DemoBot', kind: 'bot' }
+  const run = async (serverDoc, makeReplies) => {
+    let asked = 0
+    const reg = createToolRegistry({
+      loadAuth: () => ({}),
+      listBots: async () => [bot],
+      rpc: async () => serverDoc,
+      // 走真实的 collectReplies，就绪判断和解析一起测
+      enqueue: async (_auth, target, prompt, timeoutSec, ready, settleMs, finish) => {
+        asked += 1
+        const id = prompt.match(/(?:READ|RECALL) (\w+)/)[1]
+        let clock = 0
+        const entries = [
+          { kind: 'message', role: 'user', clientNonce: 'n', _seq: 1 },
+          ...makeReplies(id).map((content, i) => ({
+            kind: 'send-message', _seq: i + 2, message: { type: 'text', content },
+          })),
+        ]
+        const turn = await collectReplies({
+          listEntries: async () => entries, nonce: 'n', bot: target, ready, settleMs, timeoutSec,
+          now: () => clock, sleep: async (ms) => { clock += ms },
+        })
+        assert.equal(turn.settled, true)
+        return finish(turn)
+      },
+    })
+    const list = await reg.callTool('grok_bot_memory_list', { bot: 'DemoBot' })
+    return { list, asked, reg }
+  }
+
+  const direct = await run({ memories: [{ text: 'server fact' }] }, () => [])
+  assert.equal(direct.asked, 0)
+  assert.equal(direct.list.source, 'server')
+
+  const numbered = await run({}, () => ['1. Based in Nanjing.\n2. Likes tea.', '3. Uses Node 24.'])
+  assert.equal(numbered.list.source, 'bot')
+  assert.deepEqual(numbered.list.memories.map((m) => m.text), ['Based in Nanjing.', 'Likes tea.', 'Uses Node 24.'])
+  assert.match(numbered.list.note, /服务端没有返回条目/)
+  const recalled = await numbered.reg.callTool('grok_bot_memory_recall', { bot: 'DemoBot', query: 'tea' })
+  assert.equal(recalled.memories.length, 3)
+
+  const json = await run({}, (id) => [`{"id":"${id}","memories":[{"text":"a","scope":"user"}],"more":true}`])
+  assert.equal(json.list.memories[0].scope, 'user')
+  assert.equal(json.list.truncated, true)
+
+  const empty = await run({ memories: [] }, (id) => [`{"id":"${id}","memories":[]}`])
+  assert.deepEqual(empty.list.memories, [])
+  assert.equal(empty.list.source, 'bot')
+
+  await assert.rejects(run({}, () => ['好的，我看看']), /没有回复/)
+
+  assert.deepEqual(parseMemories('1、喜欢茶\n2) [2026-12-01] - 住南京\n3.14 is pi\n4. cfg {"a":1}').memories.map((m) => [m.text, m.learnedAt]),
+    [['喜欢茶', ''], ['住南京', '2026-12-01'], ['cfg {"a":1}', '']])
+  assert.equal(memoryExportReady('abc', '{"id":"other","memories":[]}'), false)
 })
 
 test('all registered tool schemas satisfy DSH strict ParameterSchemaSpec rules', () => {
