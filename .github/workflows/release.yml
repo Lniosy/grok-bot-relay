@@ -1,0 +1,49 @@
+name: Release
+
+# 推送到 main 就跑测试。package.json 的版本还没有 Release 时，自动打 tag 并发布。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Publish release if version is new
+        run: |
+          version="$(jq -r .version package.json)"
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag 已经发布过，跳过。"
+            exit 0
+          fi
+          .github/scripts/release-notes.sh "$tag" "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/notes.md"
+          args=(--title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA")
+          case "$version" in *-*) args+=(--prerelease) ;; esac
+          gh release create "$tag" "${args[@]}"

@@ -43,6 +43,16 @@ test('manifest JSON files are valid', () => {
   }
 })
 
+test('plugin manifests share the package.json version', () => {
+  const read = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'))
+  for (const dir of ['.claude-plugin', '.codex-plugin', '.cursor-plugin', '.zcode-plugin']) {
+    assert.equal(read(`${dir}/plugin.json`).version, PKG.version, `${dir}/plugin.json`)
+  }
+  for (const rel of ['marketplace.json', '.claude-plugin/marketplace.json']) {
+    for (const plugin of read(rel).plugins) assert.equal(plugin.version, PKG.version, rel)
+  }
+})
+
 test('listBots, resolveBot, listSessionMessages and inbox job filtering', async () => {
   const origFetch = globalThis.fetch
   const auth = { accessToken: 'tok', machineId: 'mach', clientVersion: '0.78.1' }
