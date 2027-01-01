@@ -82,7 +82,7 @@ Requires Orca 1.4.291 or later:
 orca plugin install Lniosy/grok-bot-relay
 ```
 
-The first install lists the access the plugin asks for and prints the command with `--approve`; review it, then run it. You can also install from Settings → Plugins. A **Grok Bot** panel then appears in the right sidebar. `orca plugin update Lniosy.grok-bot-relay` moves to the newest version tag.
+The first install lists the access the plugin asks for and prints the command with `--approve`; review it, then run it. You can also install from Settings → Plugins. A **Grok Bot** panel then appears in the right sidebar. `orca plugin update lniosy.grok-bot-relay` moves to the newest version tag.
 
 Once enabled, agents launched by Orca get:
 

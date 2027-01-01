@@ -82,7 +82,7 @@
 orca plugin install Lniosy/grok-bot-relay
 ```
 
-首次安装会列出插件要求的权限和带 `--approve` 的确认命令，核对后执行即可；也可以在 Orca 的 Settings → Plugins 里安装。安装后右侧栏会出现「Grok Bot」面板。升级用 `orca plugin update Lniosy.grok-bot-relay`，会更新到最新的版本 tag。
+首次安装会列出插件要求的权限和带 `--approve` 的确认命令，核对后执行即可；也可以在 Orca 的 Settings → Plugins 里安装。安装后右侧栏会出现「Grok Bot」面板。升级用 `orca plugin update lniosy.grok-bot-relay`，会更新到最新的版本 tag。
 
 插件启用后，Orca 启动的 Agent 会得到：
 
