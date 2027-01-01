@@ -17,7 +17,7 @@
   ·
   <a href="docs/model-selection.md">模型选择记录</a>
   ·
-  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1+ / 0.3</a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1+ / 0.3 / 0.4</a>
   ·
   <a href="https://x.com/Lniosytest">作者 X</a>
 </p>
@@ -57,6 +57,21 @@
 | **Claude Desktop** | `claude_desktop_config.json` | 原生 MCP Apps 内嵌面板 | 一键开关 |
 | **Zed** | `~/.config/zed/settings.json`（含 JSONC 注释，提供配置片段） | MCP Context Server + Web UI / TUI | 仅支持手动 |
 | **Aider** | 纯 CLI 编码代理不支持 MCP | 终端配合 `grok-bot ask` / `grok-bot ui` | 暂不支持自动 |
+
+## 在 DeepSeek Harness 里安装与点击升级
+
+需要 DSH 0.4 或更高版本：
+
+1. 打开侧栏「插件」，在「实验性插件」下启用「自定义插件索引」。
+2. 切到「发现」，添加索引源：
+
+   ```text
+   git+https://github.com/Lniosy/grok-bot-relay.git?ref=plugin-index
+   ```
+
+3. 在列表里安装「Grok Bot 中继」。以后有新版本时，同一处会出现「更新」按钮。
+
+索引由发布流程自动维护。只有固定到完整提交号的 Git 安装才能点击升级，从「发现」安装会自动固定；用 `./install.sh`、本地目录或不带提交号的 `github:Lniosy/grok-bot-relay` 安装的，需要先卸载，再从「发现」安装一次。
 
 ## 本机 Agent 接入管理面板
 

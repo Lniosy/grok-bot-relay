@@ -47,3 +47,20 @@ jobs:
           args=(--title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA")
           case "$version" in *-*) args+=(--prerelease) ;; esac
           gh release create "$tag" "${args[@]}"
+      # 每次都由 tag 重新生成，内容没变就不提交；上次失败的话重跑即可补上。
+      - name: Update DSH plugin index branch
+        run: |
+          git fetch --tags --force origin
+          node .github/scripts/plugin-index.mjs "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/index.json"
+          blob="$(git hash-object -w "$RUNNER_TEMP/index.json")"
+          tree="$(printf '100644 blob %s\tindex.json\n' "$blob" | git mktree)"
+          parent="$(git rev-parse -q --verify refs/remotes/origin/plugin-index || true)"
+          if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+            echo "索引没有变化。"
+            exit 0
+          fi
+          export GIT_AUTHOR_NAME='github-actions[bot]' GIT_COMMITTER_NAME='github-actions[bot]'
+          export GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m 'chore: 更新插件索引')"
+          git push origin "$commit:refs/heads/plugin-index"

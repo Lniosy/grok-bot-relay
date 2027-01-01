@@ -17,7 +17,7 @@
   ·
   <a href="docs/model-selection.md">Model Selection Notes</a>
   ·
-  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1+ / 0.3</a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1+ / 0.3 / 0.4</a>
   ·
   <a href="https://x.com/Lniosytest">Author on X</a>
 </p>
@@ -57,6 +57,21 @@
 | **Claude Desktop** | `claude_desktop_config.json` | Native MCP Apps embedded UI | Auto toggle |
 | **Zed** | `~/.config/zed/settings.json` (JSONC comments preserved; manual snippet) | MCP Context Server + Web UI / TUI | Manual |
 | **Aider** | CLI coding agent without MCP | Pair with `grok-bot ask` / `grok-bot ui` | Unsupported |
+
+## Install and Update inside DeepSeek Harness
+
+Requires DSH 0.4 or later:
+
+1. Open **Plugins** in the sidebar and enable **Custom plugin indexes** under the experimental plugins.
+2. Switch to **Discover** and add this index source:
+
+   ```text
+   git+https://github.com/Lniosy/grok-bot-relay.git?ref=plugin-index
+   ```
+
+3. Install **Grok Bot Relay** from the list. New versions show an **Update** button in the same place.
+
+The release workflow maintains the index. Only Git installs pinned to a full commit can be updated in place, which Discover does for you. If you installed with `./install.sh`, a local directory, or `github:Lniosy/grok-bot-relay` without a commit, uninstall it once and reinstall from Discover.
 
 ## Local Agent Integration Manager
 
