@@ -48,7 +48,7 @@
 | **Codex** | 原生插件（`.codex-plugin/`）或 `grok-bot enable codex` | MCP Apps / Web UI / TUI | 一键开关 |
 | **ZCode** | 原生插件市场（`.zcode-plugin/plugin.json`）+ `grok-bot enable zcode` | 右侧栏原生「Grok Bot 中继」面板（`ui://grok-bot/panel.html`，含接入管理） | 一键开关 |
 | **T3 Code** | 自动联动已安装的 Claude / Codex / Cursor / OpenCode / Antigravity | 内置 MCP Apps 渲染 + 右侧 Preview 面板 | 一键联动开关 |
-| **Orca** | 原生插件（`orca plugin install Lniosy/grok-bot-relay`） | 右侧栏「Grok Bot」面板；Orca 启动的 Agent 和 Bot 自动获得工具与技能 | 在 Orca 里确认安装 |
+| **Orca** | 原生插件（`orca plugin install Lniosy/grok-bot-relay`） | 右侧栏「Grok Bot」面板；Orca 启动的 Agent 自动获得工具与技能，Orca Bot 打开开关后可用 | 在 Orca 里确认安装 |
 | **Cursor** | 原生插件（`.cursor-plugin/plugin.json`）或 `grok-bot enable cursor` | MCP 工具 + Web UI / TUI | 一键开关 |
 | **OpenCode** | `~/.config/opencode/opencode.json`（`grok-bot enable opencode`） | MCP 工具 + Web UI / TUI | 一键开关 |
 | **Antigravity** | `~/.gemini/antigravity` 与 `~/.t3/userdata/providers/antigravity` | MCP 工具 + T3 Code 内置调用 / Web UI | 一键开关 |
@@ -86,7 +86,7 @@ orca plugin install Lniosy/grok-bot-relay
 
 插件启用后，Orca 启动的 Agent 会得到：
 
-- **工具**：插件自带 `grok-bot` MCP 服务，可在 Settings → MCP servers 的 From plugins 里查看和关闭，不需要改各 Agent 的配置。在 Orca 的 Bot 区域创建的 Bot 也使用本机的 MCP 服务。需要本机有 `node` 命令。
+- **工具**：插件自带 `grok-bot` MCP 服务，可在 Settings → MCP servers 的 From plugins 里查看和关闭，不需要改各 Agent 的配置。Orca 的 Bot 默认不使用本机 MCP 服务，需要在该 Bot 的「设置 › 工具」里打开「你的 MCP 服务器」。需要本机有 `node` 命令。
 - **技能**：`grok-bot` 技能会写入 `~/.agents/skills`，以及已安装的 Claude Code、ZCode、Kiro 的技能目录。
 
 MCP 服务从固定的 `~/.grok-bot/relay` 运行，插件升级后自动同步。卸载插件不会删除这个目录和各处的 `skills/grok-bot`，需要手动删除。

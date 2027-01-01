@@ -48,7 +48,7 @@
 | **Codex** | Native plugin (`.codex-plugin/`) or `grok-bot enable codex` | MCP Apps / Web UI / TUI | Auto toggle |
 | **ZCode** | Native marketplace (`.zcode-plugin/plugin.json`) + `grok-bot enable zcode` | Native "Grok Bot Relay" side panel (`ui://grok-bot/panel.html`, with Agent Manager) | Auto toggle |
 | **T3 Code** | Aggregates installed providers (Claude / Codex / Cursor / OpenCode / Antigravity) | Native MCP Apps + right-pane Preview workbench | Auto toggle |
-| **Orca** | Native plugin (`orca plugin install Lniosy/grok-bot-relay`) | Right-sidebar "Grok Bot" panel; agents and bots Orca launches get the tools and skill | Approve in Orca |
+| **Orca** | Native plugin (`orca plugin install Lniosy/grok-bot-relay`) | Right-sidebar "Grok Bot" panel; agents Orca launches get the tools and skill, Orca bots after you turn on a switch | Approve in Orca |
 | **Cursor** | Native plugin (`.cursor-plugin/plugin.json`) or `grok-bot enable cursor` | MCP tools + Web UI / TUI | Auto toggle |
 | **OpenCode** | `~/.config/opencode/opencode.json` (`grok-bot enable opencode`) | MCP tools + Web UI / TUI | Auto toggle |
 | **Antigravity** | `~/.gemini/antigravity` & `~/.t3/userdata/providers/antigravity` | MCP tools + T3 Code / Web UI | Auto toggle |
@@ -86,7 +86,7 @@ The first install lists the access the plugin asks for and prints the command wi
 
 Once enabled, agents launched by Orca get:
 
-- **Tools**: the plugin ships a `grok-bot` MCP server, listed under From plugins in Settings → MCP servers, with no per-agent configuration. Bots you create in Orca's Bots area use this computer's MCP servers too. A `node` command is required.
+- **Tools**: the plugin ships a `grok-bot` MCP server, listed under From plugins in Settings → MCP servers, with no per-agent configuration. Orca bots do not use this computer's MCP servers by default: turn on **Your MCP servers** under the bot's Settings › Tools. A `node` command is required.
 - **Skill**: `grok-bot` is written to `~/.agents/skills` and to the skill folders of Claude Code, ZCode and Kiro when they are installed.
 
 The MCP server runs from a fixed copy in `~/.grok-bot/relay`, refreshed when the plugin updates. Uninstalling the plugin leaves that folder and each `skills/grok-bot` folder in place; delete them by hand.
